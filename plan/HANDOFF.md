@@ -27,11 +27,13 @@ A portfolio website + admin panel for **Atelier JK&WA Pte. Ltd.** (Singapore, Ja
 | 6 Supabase (schema, storage bucket `media`, RLS, seed, data layer, keep-alive workflow) | ✅ done, live |
 | 7 Admin panel (login, projects, hero slides, settings) at `/admin` | ✅ done, live at https://atelier-wa.com/admin. Guide: `plan/ADMIN-GUIDE.md` |
 | 8 Launch (`PHASE-8-launch.md`) | ✅ done: live on **https://atelier-wa.com** (7 Nov 2026). Step 6 checks all pass (HTTPS, redirects, 404, robots, sitemap, canonical/OG/JSON-LD) |
+| FIX-02 Designer Quotes editable in the admin (`FIX-02-designer-quotes-admin.md`) | ✅ done on develop, waiting for approval to merge to main |
 | **5 Polish** (`PHASE-5-polish.md`: scroll reveals, Lenis, performance, responsive QA, a11y; its SEO/404/legal parts were already done in Phase 8) | ⏳ **NEXT** |
 
 ## Key decisions (don't undo)
-- **Content:** page text is fixed in code. The admin edits only: projects, hero slides, settings (contact details, booklet + questionnaire links, socials).
-- **Data:** all data goes through `web/src/lib/data/` getters. Components never touch Supabase directly. Cache tags: `settings`, `hero-slides`, `projects`, `project:<slug>` (the admin must `revalidateTag` on save).
+- **Content:** page text is fixed in code, **except the Designer Quotes** (FIX-02), which live in Supabase (table `designer_quotes`) and are edited at `/admin/quotes`. The admin edits: projects, hero slides, designer quotes, settings (contact details, booklet + questionnaire links, socials). `web/src/lib/content/designers.ts` is now only the fallback shown if Supabase can't be reached.
+- **Data:** all data goes through `web/src/lib/data/` getters. Components never touch Supabase directly. Cache tags: `settings`, `hero-slides`, `designer-quotes`, `projects`, `project:<slug>` (the admin calls `updateTag` on save).
+- **Seed script (`npm run seed`) is insert-only:** it adds rows only when they're missing and never overwrites or deletes anything, because local, develop and production share ONE live database. (Before FIX-02 it upserted settings and replaced Ceylon Road's photos; a run on 3 Dec 2026 reset the email, which was restored from the live page.)
 - **Project model:**
   - required: title, category (residential/commercial), location, cover
   - optional: facts (property type, size sq ft, duration, scope, year), story (heading + plain-text body), before/after pair, gallery

@@ -1,10 +1,12 @@
 // One-off, re-runnable seed for Supabase (Phase 6). Uses the SECRET key from
 // .env.local, so run it only on your own machine:  npm run seed
 //
-// Idempotent: uploads are skipped when the file already exists, settings and the
-// project are upserted, project images are replaced, hero slides are added only
-// if missing. The data below is a snapshot of what the site showed before Phase 6
-// (lib/data/placeholder.ts); after this, the admin panel is the source of truth.
+// Insert-only: it ADDS what is missing and NEVER changes or deletes existing rows,
+// because this is the live database the admin panel edits. Uploads are skipped
+// when the file exists; settings, hero slides, the Ceylon Road project (with its
+// images) and the designer quotes are each added only when there are none yet.
+// The data below is a snapshot of the site before Phase 6; the admin panel is the
+// source of truth.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -111,16 +113,21 @@ async function upload({ file, path: objectPath }) {
 
 // 1. Settings (single row)
 {
-  const { error } = await supabase.from("settings").upsert(SETTINGS, { onConflict: "id" });
+  // ignoreDuplicates: adds row 1 only if it is missing, never overwrites it
+  const { error } = await supabase
+    .from("settings")
+    .upsert(SETTINGS, { onConflict: "id", ignoreDuplicates: true });
   if (error) fail("settings", error);
 }
 
-// 2. Hero slides
+// 2. Hero slides: only if there are none at all (a slide the admin deleted stays deleted)
+const { count: heroCount, error: heroError } = await supabase
+  .from("hero_slides")
+  .select("*", { count: "exact", head: true });
+if (heroError) fail("hero_slides count", heroError);
 for (const [i, slide] of HERO.entries()) {
   await upload(slide);
-  const { data, error } = await supabase.from("hero_slides").select("id").eq("image_path", slide.path);
-  if (error) fail("hero_slides select", error);
-  if (data.length === 0) {
+  if (heroCount === 0) {
     const { error: insertError } = await supabase.from("hero_slides").insert({
       image_path: slide.path,
       alt: slide.alt,
@@ -132,35 +139,62 @@ for (const [i, slide] of HERO.entries()) {
   }
 }
 
-// 3. Ceylon Road: images, project (upsert by slug), image rows (replaced)
+// 3. Ceylon Road: only if no project with that slug exists. If it does, it is
+// left exactly as the admin has it (fields, photos, captions, order).
 for (const image of [CEYLON_ROAD.cover, ...CEYLON_ROAD.gallery]) await upload(image);
 
-const { data: project, error: projectError } = await supabase
+const { data: existingProject, error: findError } = await supabase
   .from("projects")
-  .upsert(CEYLON_ROAD.project, { onConflict: "slug" })
   .select("id")
-  .single();
-if (projectError) fail("projects upsert", projectError);
+  .eq("slug", CEYLON_ROAD.project.slug)
+  .maybeSingle();
+if (findError) fail("projects select", findError);
 
-{
-  const { error } = await supabase.from("project_images").delete().eq("project_id", project.id);
-  if (error) fail("project_images reset", error);
-}
-const imageRows = [
-  { kind: "cover", ...CEYLON_ROAD.cover, sort_order: 0 },
-  ...CEYLON_ROAD.gallery.map((img, i) => ({ kind: "gallery", ...img, sort_order: i + 1 })),
-].map(({ kind, path: image_path, alt, width, height, sort_order }) => ({
-  project_id: project.id,
-  kind,
-  image_path,
-  alt,
-  width,
-  height,
-  sort_order,
-}));
-{
+if (!existingProject) {
+  const { data: project, error: projectError } = await supabase
+    .from("projects")
+    .insert(CEYLON_ROAD.project)
+    .select("id")
+    .single();
+  if (projectError) fail("projects insert", projectError);
+
+  const imageRows = [
+    { kind: "cover", ...CEYLON_ROAD.cover, sort_order: 0 },
+    ...CEYLON_ROAD.gallery.map((img, i) => ({ kind: "gallery", ...img, sort_order: i + 1 })),
+  ].map(({ kind, path: image_path, alt, width, height, sort_order }) => ({
+    project_id: project.id,
+    kind,
+    image_path,
+    alt,
+    width,
+    height,
+    sort_order,
+  }));
   const { error } = await supabase.from("project_images").insert(imageRows);
   if (error) fail("project_images insert", error);
+}
+
+// 3b. Designer Quotes (FIX-02): the 5 quotes from lib/content/designers.ts,
+// word for word, at sort_order 1–5. Only if the table is still empty, so a
+// re-run never duplicates them or overwrites the client's edits.
+{
+  const { count: existing, error } = await supabase
+    .from("designer_quotes")
+    .select("*", { count: "exact", head: true });
+  if (error) fail("designer_quotes count", error);
+  if (existing === 0) {
+    // Node 24 loads this plain TypeScript file directly (types are stripped)
+    const { DESIGNER_QUOTES } = await import("../src/lib/content/designers.ts");
+    const rows = DESIGNER_QUOTES.map((q, i) => ({
+      quote: q.quote,
+      role: q.role,
+      note: q.note ?? null,
+      published: true,
+      sort_order: i + 1,
+    }));
+    const { error: insertError } = await supabase.from("designer_quotes").insert(rows);
+    if (insertError) fail("designer_quotes insert", insertError);
+  }
 }
 
 // 4. Summary
@@ -174,6 +208,7 @@ console.log(`  settings        ${await count("settings")} row`);
 console.log(`  hero_slides     ${await count("hero_slides")} rows`);
 console.log(`  projects        ${await count("projects")} row(s)`);
 console.log(`  project_images  ${await count("project_images")} rows`);
+console.log(`  designer_quotes ${await count("designer_quotes")} rows`);
 console.log(
   `  storage         ${stats.uploaded} uploaded (${(stats.bytes / 1024 / 1024).toFixed(2)} MB), ${stats.skipped} already there`,
 );

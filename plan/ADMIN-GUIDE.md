@@ -29,6 +29,7 @@ The first page you see shows:
 
 - how many projects you have (visible and drafts)
 - how many photos are on the home page
+- how many designer quotes there are (visible and hidden)
 - **photo storage**: how much of your 1 GB of photo space is used. It turns amber when it's over 70% full and red over 90%. If it's getting full, remove photos you no longer need.
 
 ---
@@ -98,6 +99,21 @@ Go to **Hero Slides**.
 - **Reorder**: drag by the handle, then press **Save**. The first slide loads first, so pick your strongest photo.
 - **Describe**: type a short description under each slide, then press **Save**.
 - **Remove**: press the **×**. At least one slide must always remain.
+
+---
+
+## Designer Quotes (the "Our Designers" section of the home page)
+
+Go to **Designer Quotes**. You'll see every quote, with the first part of its text, the designer's role, and whether it is **Visible** or **Hidden**.
+
+- **Edit**: press **Edit** on a quote, change it, then press **Save**. The home page updates straight away.
+  - **Quote**: write it **without quotation marks**. The website adds a large decorative quotation mark itself. Up to 600 characters (the counter below the box shows how many you've used).
+  - **Designer role**: required, e.g. *Interior Stylist*.
+  - **Small note**: optional, shown in small text under the role (e.g. awards). Leave it empty to hide it.
+- **Add**: press **Add quote**, fill it in, then press **Add quote** at the bottom. New quotes go to the end of the list.
+- **Reorder**: drag a quote by its handle. The order saves automatically ("Order saved") and is the order visitors see.
+- **Hide**: open the quote and turn off **Visible on website**, then **Save**. It stays in your list (marked **Hidden**) so you can show it again later. If you hide every quote, the whole "Our Designers" section disappears from the home page.
+- **Delete**: open the quote and press **Delete quote**, then confirm. This can't be undone, so hide it instead if you might want it back.
 
 ---
 

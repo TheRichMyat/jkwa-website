@@ -38,6 +38,16 @@ export interface AdminProject extends AdminProjectSummary {
   gallery: AdminImage[];
 }
 
+/** A designer quote as the admin edits it (FIX-02) */
+export interface AdminQuote {
+  id: string;
+  quote: string;
+  role: string;
+  /** "" when there is none */
+  note: string;
+  published: boolean;
+}
+
 /** The size we record for an upload, after the browser has compressed it */
 export interface UploadedImage {
   path: string;
