@@ -1,13 +1,15 @@
 // The only entry point for site data. Components call these async getters and
 // never import Supabase directly. Reads go through the cookie-less public client
 // (RLS: published content only) inside "use cache"; the admin panel (Phase 7)
-// calls updateTag("settings" | "hero-slides" | "projects" | "project:<slug>")
+// calls updateTag("settings" | "hero-slides" | "designer-quotes" | "projects" |
+// "project:<slug>")
 // on save so edits show immediately.
 //
 // If Supabase can't be reached, getters log the error and return empty data
 // (settings fall back to DEFAULT_SETTINGS), cached for minutes instead of hours
 // so the site recovers on its own.
 import { cacheLife, cacheTag } from "next/cache";
+import { DESIGNER_QUOTES } from "@/lib/content/designers";
 import { publicClient } from "@/lib/supabase/public";
 import { DEFAULT_SETTINGS } from "./defaults";
 import {
@@ -15,11 +17,12 @@ import {
   toImage,
   toProject,
   toProjects,
+  type DesignerQuoteRow,
   type HeroSlideRow,
   type ProjectRow,
   type SettingsRow,
 } from "./rows";
-import type { HeroSlide, Project, ProjectCategory, SiteSettings } from "./types";
+import type { DesignerQuote, HeroSlide, Project, ProjectCategory, SiteSettings } from "./types";
 
 export type * from "./types";
 
@@ -92,6 +95,38 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
     logError("getHeroSlides", error);
     cacheLife("minutes");
     return [];
+  }
+}
+
+/**
+ * Visible designer quotes, by sort order. If Supabase can't be reached, the
+ * original five from lib/content/designers.ts are shown instead, so the
+ * section never disappears because of an outage. An empty list (the admin hid
+ * them all) hides the section.
+ */
+export async function getDesignerQuotes(): Promise<DesignerQuote[]> {
+  "use cache";
+  cacheTag("designer-quotes");
+  try {
+    const { data, error } = await publicClient()
+      .from("designer_quotes")
+      .select("id, quote, role, note, sort_order")
+      .eq("published", true)
+      .order("sort_order")
+      .order("created_at");
+    if (error) throw error;
+    cacheLife("hours");
+    return (data as DesignerQuoteRow[]).map((row) => ({
+      id: row.id,
+      quote: row.quote,
+      role: row.role,
+      note: row.note || undefined,
+      sortOrder: row.sort_order,
+    }));
+  } catch (error) {
+    logError("getDesignerQuotes", error);
+    cacheLife("minutes");
+    return DESIGNER_QUOTES.map((q, i) => ({ id: `fallback-${i + 1}`, ...q, sortOrder: i + 1 }));
   }
 }
 

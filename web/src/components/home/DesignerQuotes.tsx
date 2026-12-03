@@ -1,10 +1,14 @@
 import Container from "@/components/ui/Container";
 import Eyebrow from "@/components/ui/Eyebrow";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { DESIGNER_QUOTES } from "@/lib/content/designers";
+import { getDesignerQuotes } from "@/lib/data";
 import QuoteCarousel from "./QuoteCarousel";
 
-export default function DesignerQuotes() {
+export default async function DesignerQuotes() {
+  const quotes = await getDesignerQuotes();
+  // All quotes hidden in the admin: no section at all (heading and hairline too)
+  if (quotes.length === 0) return null;
+
   return (
     <section id="designers" aria-labelledby="designers-heading" className="bg-paper pb-16 md:pb-20 lg:pb-24">
       <Container>
@@ -16,7 +20,7 @@ export default function DesignerQuotes() {
           </SectionHeading>
         </div>
         <div className="mt-10 md:mt-12">
-          <QuoteCarousel quotes={DESIGNER_QUOTES} />
+          <QuoteCarousel quotes={quotes} />
         </div>
       </Container>
     </section>

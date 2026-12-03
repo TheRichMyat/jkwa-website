@@ -36,6 +36,14 @@ export interface HeroSlideRow extends ImageRow {
   id: string;
 }
 
+export interface DesignerQuoteRow {
+  id: string;
+  quote: string;
+  role: string;
+  note: string | null;
+  sort_order: number;
+}
+
 export interface ProjectImageRow extends ImageRow {
   kind: "cover" | "gallery" | "before" | "after";
 }

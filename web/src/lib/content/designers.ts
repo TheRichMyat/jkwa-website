@@ -1,11 +1,15 @@
-// Fixed page text from plan/CONTENT.md §3. Not admin data.
-export interface DesignerQuote {
+// FALLBACK ONLY (FIX-02). The designer quotes now live in Supabase (table
+// designer_quotes) and are edited in the admin at /admin/quotes. This original
+// list from plan/CONTENT.md §3 is used only if Supabase can't be reached
+// (lib/data getDesignerQuotes) and by the one-off seed script. Editing it does
+// NOT change the live site.
+export interface FallbackDesignerQuote {
   quote: string;
   role: string;
   note?: string;
 }
 
-export const DESIGNER_QUOTES: DesignerQuote[] = [
+export const DESIGNER_QUOTES: FallbackDesignerQuote[] = [
   {
     quote:
       "Having spent many years working as an interior designer in New York City, my portfolio spans residential and commercial projects across the United States, Canada, China, the Philippines, South Korea, Japan, Thailand, and Hong Kong.",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Images, LayoutGrid, Plus, HardDrive, Phone } from "lucide-react";
+import { ArrowUpRight, Images, LayoutGrid, Plus, HardDrive, Phone, Quote } from "lucide-react";
 import { buttonClass, PageTitle } from "@/components/admin/ui";
 import { requireAdminPage } from "@/lib/admin/auth";
 import { storageUsedBytes } from "@/lib/admin/media";
@@ -21,9 +21,10 @@ function formatBytes(bytes: number) {
 export default async function DashboardPage() {
   const supabase = await requireAdminPage();
 
-  const [projects, slides, usedBytes] = await Promise.all([
+  const [projects, slides, quotes, usedBytes] = await Promise.all([
     supabase.from("projects").select("published"),
     supabase.from("hero_slides").select("id", { count: "exact", head: true }),
+    supabase.from("designer_quotes").select("published"),
     storageUsedBytes().catch((error) => {
       console.error("[admin] Storage usage failed:", error);
       return null;
@@ -33,6 +34,9 @@ export default async function DashboardPage() {
   const rows = (projects.data ?? []) as { published: boolean }[];
   const published = rows.filter((p) => p.published).length;
   const drafts = rows.length - published;
+  const quoteRows = (quotes.data ?? []) as { published: boolean }[];
+  const visibleQuotes = quoteRows.filter((q) => q.published).length;
+  const hiddenQuotes = quoteRows.length - visibleQuotes;
 
   const share = usedBytes === null ? 0 : usedBytes / STORAGE_LIMIT_BYTES;
   const meterTone = share > 0.9 ? "bg-red-700" : share > 0.7 ? "bg-amber-500" : "bg-gold-deep";
@@ -42,7 +46,7 @@ export default async function DashboardPage() {
     <>
       <PageTitle>Dashboard</PageTitle>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card icon={<LayoutGrid aria-hidden className="size-5" />} label="Projects" href="/admin/projects">
           <p className="font-display text-[2.5rem] leading-none text-ink">{rows.length}</p>
           <p className="mt-2 font-sans text-sm text-muted">
@@ -53,6 +57,13 @@ export default async function DashboardPage() {
         <Card icon={<Images aria-hidden className="size-5" />} label="Hero slides" href="/admin/hero">
           <p className="font-display text-[2.5rem] leading-none text-ink">{slides.count ?? 0}</p>
           <p className="mt-2 font-sans text-sm text-muted">on the home page</p>
+        </Card>
+
+        <Card icon={<Quote aria-hidden className="size-5" />} label="Designer quotes" href="/admin/quotes">
+          <p className="font-display text-[2.5rem] leading-none text-ink">{quoteRows.length}</p>
+          <p className="mt-2 font-sans text-sm text-muted">
+            {visibleQuotes} visible · {hiddenQuotes} hidden
+          </p>
         </Card>
 
         <Card icon={<HardDrive aria-hidden className="size-5" />} label="Photo storage">

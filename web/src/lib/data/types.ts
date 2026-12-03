@@ -60,6 +60,18 @@ export interface HeroSlide {
   sortOrder: number;
 }
 
+/** A designer quote on the home page (FIX-02), edited in the admin */
+export interface DesignerQuote {
+  id: string;
+  /** Plain text without quotation marks (the site adds a decorative “) */
+  quote: string;
+  /** e.g. "Interior Stylist" */
+  role: string;
+  /** Optional small line under the role, e.g. awards */
+  note?: string;
+  sortOrder: number;
+}
+
 export interface SiteSettings {
   companyName: string;
   uen: string;

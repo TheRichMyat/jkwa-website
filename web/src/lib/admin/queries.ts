@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicImageUrl } from "@/lib/supabase/storage";
 import type { ProjectCategory } from "@/lib/data/types";
-import type { AdminImage, AdminProject, AdminProjectSummary, ImageKind } from "./types";
+import type { AdminImage, AdminProject, AdminProjectSummary, AdminQuote, ImageKind } from "./types";
 
 // Admin reads use the signed-in admin's client, so RLS lets drafts through.
 // Never cached: the admin always sees the latest data.
@@ -105,4 +105,42 @@ export async function getAdminHeroSlides(supabase: SupabaseClient): Promise<Admi
     .order("created_at");
   if (error) throw error;
   return (data as Omit<ImageRow, "kind" | "sort_order">[]).map(toAdminImage);
+}
+
+interface QuoteRow {
+  id: string;
+  quote: string;
+  role: string;
+  note: string | null;
+  published: boolean;
+}
+
+const toAdminQuote = (row: QuoteRow): AdminQuote => ({
+  id: row.id,
+  quote: row.quote,
+  role: row.role,
+  note: row.note ?? "",
+  published: row.published,
+});
+
+/** All designer quotes, hidden ones included, in website order */
+export async function getAdminQuotes(supabase: SupabaseClient): Promise<AdminQuote[]> {
+  const { data, error } = await supabase
+    .from("designer_quotes")
+    .select("id, quote, role, note, published")
+    .order("sort_order")
+    .order("created_at");
+  if (error) throw error;
+  return (data as QuoteRow[]).map(toAdminQuote);
+}
+
+export async function getAdminQuote(supabase: SupabaseClient, id: string): Promise<AdminQuote | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const { data, error } = await supabase
+    .from("designer_quotes")
+    .select("id, quote, role, note, published")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toAdminQuote(data as QuoteRow) : null;
 }

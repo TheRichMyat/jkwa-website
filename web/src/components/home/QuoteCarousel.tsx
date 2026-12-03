@@ -2,7 +2,7 @@
 
 import CarouselControls from "@/components/ui/carousel/CarouselControls";
 import { useCarousel } from "@/components/ui/carousel/useCarousel";
-import type { DesignerQuote } from "@/lib/content/designers";
+import type { DesignerQuote } from "@/lib/data/types";
 
 // Owner feedback: the quotes must be easy to read. So: body font (Jost) at
 // 17–18px, left-aligned in a ~65-character column, and no autoplay, so a quote
@@ -21,7 +21,7 @@ export default function QuoteCarousel({ quotes }: { quotes: DesignerQuote[] }) {
         <div className="flex touch-pan-y">
           {quotes.map((q, i) => (
             <div
-              key={q.role}
+              key={q.id}
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${quotes.length}`}
@@ -48,14 +48,17 @@ export default function QuoteCarousel({ quotes }: { quotes: DesignerQuote[] }) {
         </div>
       </div>
 
-      <CarouselControls
-        selectedIndex={selectedIndex}
-        count={quotes.length}
-        onPrev={scrollPrev}
-        onNext={scrollNext}
-        itemLabel="quote"
-        className="mt-10"
-      />
+      {/* A single quote needs no arrows or counter */}
+      {quotes.length > 1 && (
+        <CarouselControls
+          selectedIndex={selectedIndex}
+          count={quotes.length}
+          onPrev={scrollPrev}
+          onNext={scrollNext}
+          itemLabel="quote"
+          className="mt-10"
+        />
+      )}
     </div>
   );
 }
