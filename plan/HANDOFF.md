@@ -27,7 +27,7 @@ A portfolio website + admin panel for **Atelier JK&WA Pte. Ltd.** (Singapore, Ja
 | 6 Supabase (schema, storage bucket `media`, RLS, seed, data layer, keep-alive workflow) | ✅ done, live |
 | 7 Admin panel (login, projects, hero slides, settings) at `/admin` | ✅ done, live at https://atelier-wa.com/admin. Guide: `plan/ADMIN-GUIDE.md` |
 | 8 Launch (`PHASE-8-launch.md`) | ✅ done: live on **https://atelier-wa.com** (7 Nov 2026). Step 6 checks all pass (HTTPS, redirects, 404, robots, sitemap, canonical/OG/JSON-LD) |
-| FIX-02 Designer Quotes editable in the admin (`FIX-02-designer-quotes-admin.md`) | ✅ done on develop, waiting for approval to merge to main |
+| FIX-02 Designer Quotes editable in the admin (`FIX-02-designer-quotes-admin.md`) | ✅ done, live (merged to main 3 Dec 2026). Guide: `plan/ADMIN-GUIDE.md` → Designer Quotes |
 | **5 Polish** (`PHASE-5-polish.md`: scroll reveals, Lenis, performance, responsive QA, a11y; its SEO/404/legal parts were already done in Phase 8) | ⏳ **NEXT** |
 
 ## Key decisions (don't undo)
